@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-4">
+  
+  <!-- Page Title & Intro -->
+  <div class="mb-4 text-center">
+    <h1 class="fw-bold">
+      <i class="fas fa-cogs me-2"></i> Model Training Results
+    </h1>
+    <p class="text-muted">
+      Our goal is to predict whether a person is <strong>Not Depressed</strong> or <strong>Depressed</strong>.
+    </p>
+  </div>
+
+  <!-- Accordion Container -->
+  <div class="accordion" id="trainingAccordion">
+
+    <!-- 1. Explanations -->
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="headingExplanations">
+        <button class="accordion-button" type="button"
+                data-bs-toggle="collapse" data-bs-target="#collapseExplanations"
+                aria-expanded="true" aria-controls="collapseExplanations">
+          How to Interpret These Results
+        </button>
+      </h2>
+      <div id="collapseExplanations" class="accordion-collapse collapse show"
+           aria-labelledby="headingExplanations" data-bs-parent="#trainingAccordion">
+        <div class="accordion-body">
+          <ul>
+            <li>
+              <strong>Accuracy:</strong> Proportion of correct predictions 
+              (i.e., how many individuals were properly labeled).
+            </li>
+            <li>
+              <strong>ROC AUC Score (Receiver Operating Characteristic):</strong> 
+              Measures how well the model distinguishes “Not Depressed” from “Depressed.” 
+              1 is perfect, 0.5 is random guessing.
+            </li>
+            <li>
+              <strong>Classification Report:</strong> Shows precision, recall, and F1-score for each class.
+              <ul>
+                <li><strong>Precision</strong> – Out of all predicted positives, how many were right?</li>
+                <li><strong>Recall</strong> – Out of all actual positives, how many did we catch?</li>
+                <li><strong>F1-score</strong> – Balances precision and recall in one number.</li>
+              </ul>
+            </li>
+            <li>
+              <strong>Confusion Matrix:</strong> Gives the exact counts of correct/incorrect predictions:
+              <ul>
+                <li><strong>True Positive (TP):</strong> Depressed &amp; predicted Depressed.</li>
+                <li><strong>False Positive (FP):</strong> Not Depressed &amp; predicted Depressed.</li>
+                <li><strong>False Negative (FN):</strong> Depressed &amp; predicted Not Depressed.</li>
+                <li><strong>True Negative (TN):</strong> Not Depressed &amp; predicted Not Depressed.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Training Summary -->
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="headingSummary">
+        <button class="accordion-button collapsed" type="button"
+                data-bs-toggle="collapse" data-bs-target="#collapseSummary"
+                aria-expanded="false" aria-controls="collapseSummary">
+          Training Summary
+        </button>
+      </h2>
+      <div id="collapseSummary" class="accordion-collapse collapse"
+           aria-labelledby="headingSummary" data-bs-parent="#trainingAccordion">
+        <div class="accordion-body">
+          <p>
+            <strong>Accuracy:</strong> {{ results.accuracy | round(4) }}<br>
+            <strong>ROC AUC Score:</strong> {{ results.roc_auc | round(4) }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Classification Report & Confusion Matrix -->
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="headingReportMatrix">
+        <button class="accordion-button collapsed" type="button"
+                data-bs-toggle="collapse" data-bs-target="#collapseReportMatrix"
+                aria-expanded="false" aria-controls="collapseReportMatrix">
+          Classification Report &amp; Confusion Matrix
+        </button>
+      </h2>
+      <div id="collapseReportMatrix" class="accordion-collapse collapse"
+           aria-labelledby="headingReportMatrix" data-bs-parent="#trainingAccordion">
+        <div class="accordion-body">
+          <!-- Classification Report as a Table -->
+          <h5>Classification Report</h5>
+          <div class="table-responsive mb-3">
+            <table class="table table-bordered align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Class</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-score</th>
+                  <th>Support</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for label, metrics in results.report_dict.items() %}
+                  {% if metrics is mapping %}
+                  <tr>
+                    <td>{{ label }}</td>
+                    <td>{{ metrics['precision']|default(0)|round(4) }}</td>
+                    <td>{{ metrics['recall']|default(0)|round(4) }}</td>
+                    <td>{{ metrics['f1-score']|default(0)|round(4) }}</td>
+                    <td>{{ metrics['support']|default(0) }}</td>
+                  </tr>
+                  {% endif %}
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Confusion Matrix -->
+          <h5>Confusion Matrix</h5>
+          <p class="small text-muted mb-2">
+            Rows indicate the <strong>Actual</strong> class; columns indicate the <strong>Predicted</strong> class.
+          </p>
+
+          <div class="table-responsive">
+            <table class="table table-bordered text-center align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th rowspan="2"></th>
+                  <th colspan="2">Predicted</th>
+                </tr>
+                <tr>
+                  <th>Not Depressed (0)</th>
+                  <th>Depressed (1)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th class="text-start">Actual: Not Depressed (0)</th>
+                  <td>
+                    <strong>TN = {{ results.tn }}</strong><br>
+                    <small>Correctly predicted Not Depressed</small>
+                  </td>
+                  <td>
+                    <strong>FP = {{ results.fp }}</strong><br>
+                    <small>Incorrectly predicted Depressed</small>
+                  </td>
+                </tr>
+                <tr>
+                  <th class="text-start">Actual: Depressed (1)</th>
+                  <td>
+                    <strong>FN = {{ results.fn }}</strong><br>
+                    <small>Missed those who are Depressed</small>
+                  </td>
+                  <td>
+                    <strong>TP = {{ results.tp }}</strong><br>
+                    <small>Correctly predicted Depressed</small>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <p class="mt-2">
+            Ideally, we want larger <strong>TN</strong> and <strong>TP</strong> and very few <strong>FP</strong> or <strong>FN</strong>.
+            This indicates our model is accurately detecting who is Depressed vs. Not Depressed.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Feature Importances -->
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="headingFeatures">
+        <button class="accordion-button collapsed" type="button"
+                data-bs-toggle="collapse" data-bs-target="#collapseFeatures"
+                aria-expanded="false" aria-controls="collapseFeatures">
+          Feature Importances
+        </button>
+      </h2>
+      <div id="collapseFeatures" class="accordion-collapse collapse"
+           aria-labelledby="headingFeatures" data-bs-parent="#trainingAccordion">
+        <div class="accordion-body">
+          <p class="mb-2">
+            Higher scores indicate a stronger influence on the model’s decision.
+          </p>
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead class="table-light">
+                <tr>
+                  <th>Feature</th>
+                  <th>Importance Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for feature, importance in zip(results.feature_names, results.feature_importances) %}
+                <tr>
+                  <td>{{ feature }}</td>
+                  <td>{{ importance | round(4) }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- End Accordion -->
+
+  <!-- Back Button -->
+  <div class="text-center mt-4">
+    <a href="/" class="btn btn-primary btn-lg">
+      <i class="fas fa-arrow-left me-2"></i>Back to EDA
+    </a>
+  </div>
+</div>
+{% endblock %}

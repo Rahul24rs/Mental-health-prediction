@@ -1,0 +1,83 @@
+{
+  "accuracy": 0.96484375,
+  "report_dict": {
+    "Not Depressed": {
+      "precision": 0.9692671394799054,
+      "recall": 0.9879518072289156,
+      "f1-score": 0.9785202863961814,
+      "support": 415.0
+    },
+    "Depressed": {
+      "precision": 0.9438202247191011,
+      "recall": 0.865979381443299,
+      "f1-score": 0.9032258064516129,
+      "support": 97.0
+    },
+    "accuracy": 0.96484375,
+    "macro avg": {
+      "precision": 0.9565436820995032,
+      "recall": 0.9269655943361073,
+      "f1-score": 0.9408730464238971,
+      "support": 512.0
+    },
+    "weighted avg": {
+      "precision": 0.9644461419568624,
+      "recall": 0.96484375,
+      "f1-score": 0.9642555118754331,
+      "support": 512.0
+    }
+  },
+  "conf_matrix": [
+    [
+      410,
+      5
+    ],
+    [
+      13,
+      84
+    ]
+  ],
+  "tn": 410,
+  "fp": 5,
+  "fn": 13,
+  "tp": 84,
+  "roc_auc": 0.9930443423177245,
+  "feature_importances": [
+    0.29003207803125913,
+    21.091401346250944,
+    4.009126516188829,
+    0.3411503243145123,
+    2.5189937582112507,
+    6.586266192499425,
+    10.239642731750358,
+    1.1283399404802286,
+    2.2635894110083767,
+    7.971584432606349,
+    3.1788012163049504,
+    3.896629975255943,
+    2.689244317718681,
+    16.158090133819552,
+    7.16471832487187,
+    8.182141429722767,
+    2.2902478709646843
+  ],
+  "feature_names": [
+    "Gender",
+    "Age",
+    "City",
+    "Working Professional or Student",
+    "Profession",
+    "Academic Pressure",
+    "Work Pressure",
+    "CGPA",
+    "Study Satisfaction",
+    "Job Satisfaction",
+    "Sleep Duration",
+    "Dietary Habits",
+    "Degree",
+    "Have you ever had suicidal thoughts ?",
+    "Work/Study Hours",
+    "Financial Stress",
+    "Family History of Mental Illness"
+  ]
+}

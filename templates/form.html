@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Depression Risk Prediction</title>
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body[data-theme="dark"] {
+      background-color: #121212;
+      color: #e0e0e0;
+    }
+    body[data-theme="dark"] .form-control,
+    body[data-theme="dark"] .form-select {
+      background-color: #1e1e1e;
+      color: #e0e0e0;
+      border-color: #444;
+    }
+    .toggle-switch {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+    }
+    .chat-box {
+      height: 200px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 6px;
+      background-color: #f8f9fa;
+    }
+    body[data-theme="dark"] .chat-box {
+      background-color: #1f1f1f;
+      border-color: #444;
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="container my-5">
+    <!-- Dark Mode Toggle -->
+    <div class="toggle-switch form-check form-switch">
+      <input class="form-check-input" type="checkbox" id="themeToggle">
+      <label class="form-check-label" for="themeToggle">Dark Mode</label>
+    </div>
+
+    <h2 class="text-center mb-4">🧠 Depression Risk Prediction</h2>
+
+    <!-- ✅ FORM SECTION -->
+    <form id="predictionForm" class="needs-validation" novalidate>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Gender</label>
+          <select class="form-select" name="Gender" required>
+            <option value="">Choose...</option>
+            <option>Female</option>
+            <option>Male</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Age</label>
+          <input type="number" name="Age" class="form-control" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">City</label>
+          <input type="text" name="City" class="form-control" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Student or Professional</label>
+          <select class="form-select" name="Working Professional or Student" required>
+            <option value="">Choose...</option>
+            <option>Student</option>
+            <option>Working Professional</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Profession</label>
+          <input type="text" name="Profession" class="form-control" required>
+        </div>
+
+        <!-- Continue form... -->
+        <div class="col-md-6">
+          <label class="form-label">Have you ever had suicidal thoughts?</label>
+          <select class="form-select" name="Have you ever had suicidal thoughts ?" required>
+            <option value="">Choose...</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Dietary Habits</label>
+          <select class="form-select" name="Dietary Habits" required>
+            <option value="">Choose...</option>
+            <option>Healthy</option>
+            <option>Unhealthy</option>
+            <option>Moderate</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Degree</label>
+          <input type="text" name="Degree" class="form-control" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">CGPA</label>
+          <input type="number" step="0.01" name="CGPA" class="form-control" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Study Satisfaction</label>
+          <input type="number" min="0" max="5" name="Study Satisfaction" class="form-control" required>
+          <small class="form-text text-muted">0 = Very Unsatisfied, 5 = Very Satisfied</small>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Job Satisfaction</label>
+          <input type="number" min="0" max="5" name="Job Satisfaction" class="form-control" required>
+          <small class="form-text text-muted">0 = Very Unsatisfied, 5 = Very Satisfied</small>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Sleep Duration</label>
+          <input type="number" step="0.5" name="Sleep Duration" class="form-control" required>
+          <small class="form-text text-muted">Enter hours of sleep (e.g., 7.5)</small>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Academic Pressure</label>
+          <input type="number" min="0" max="5" name="Academic Pressure" class="form-control" required>
+          <small class="form-text text-muted">0 = None, 5 = Extremely High</small>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Work Pressure</label>
+          <input type="number" min="0" max="5" name="Work Pressure" class="form-control" required>
+          <small class="form-text text-muted">0 = Low, 5 = High</small>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Work/Study Hours</label>
+          <input type="number" step="0.5" name="Work/Study Hours" class="form-control" required>
+          <small class="form-text text-muted">Total hours spent on work or study per day</small>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Financial Stress</label>
+          <input type="number" min="0" max="5" name="Financial Stress" class="form-control" required>
+          <small class="form-text text-muted">0 = None, 5 = Extremely Stressed</small>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Family History of Mental Illness</label>
+          <select class="form-select" name="Family History of Mental Illness" required>
+            <option value="">Choose...</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary mt-4 w-100">🔍 Predict</button>
+    </form>
+
+    <!-- ✅ Prediction Result -->
+    <div class="mt-5" id="prediction-section" style="display:none;">
+      <h4>🎯 <strong>Prediction Result</strong></h4>
+      <p id="predictionText"></p>
+      <p><strong>Chance of being depressed:</strong> <span id="predictionProb"></span></p>
+    </div>
+
+    <!-- ✅ Explanation -->
+    <div class="mt-4" id="explanation-section" style="display:none;">
+      <h5>🔍 Explanation</h5>
+      <div class="p-3 bg-light rounded" id="explanationBox"></div>
+    </div>
+
+    <!-- ✅ Chat -->
+    <div class="mt-4" id="chat-section" style="display:none;">
+      <h5>💬 Ask a follow-up question</h5>
+      <div class="chat-box mb-3" id="chatBox"></div>
+      <form id="chatForm" class="d-flex gap-2">
+        <input type="text" class="form-control" id="chatInput" placeholder="Type your question..." required />
+        <button type="submit" class="btn btn-outline-primary">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("change", () => {
+      document.body.dataset.theme = themeToggle.checked ? "dark" : "light";
+    });
+
+    const chatHistory = [
+      { role: "system", content: "You are a helpful assistant offering mental health insights after a prediction." }
+    ];
+
+    document.getElementById("predictionForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const formData = new FormData(this);
+      const data = {};
+      formData.forEach((v, k) => data[k] = v);
+
+      const response = await fetch("/predict_form", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        document.getElementById("predictionText").innerText = `Model predicts: ${result.prediction}`;
+        // Convert probability float to a percentage
+        document.getElementById("predictionProb").innerText = `${Math.round(result.probability * 100)}%`;
+        document.getElementById("prediction-section").style.display = "block";
+
+        // Fetch explanation from LLM
+        const explanationRes = await fetch("/explanation", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        const explanation = await explanationRes.json();
+        document.getElementById("explanationBox").innerText = explanation.explanation;
+        document.getElementById("explanation-section").style.display = "block";
+
+        // Add to chat context
+        chatHistory.push({ role: "assistant", content: explanation.explanation });
+        document.getElementById("chat-section").style.display = "block";
+      }
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      chatHistory.push({ role: "user", content: msg });
+      updateChatBox("user", msg);
+      input.value = "";
+
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: chatHistory })
+      });
+
+      const data = await res.json();
+      chatHistory.push({ role: "assistant", content: data.reply });
+      updateChatBox("assistant", data.reply);
+    });
+
+    function updateChatBox(role, msg) {
+      const chatBox = document.getElementById("chatBox");
+      const el = document.createElement("div");
+      el.innerHTML = `<strong>${role === "user" ? "🧑 You" : "🤖 AI"}:</strong> ${msg}`;
+      chatBox.appendChild(el);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  </script>
+</body>
+</html>
